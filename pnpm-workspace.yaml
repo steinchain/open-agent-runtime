@@ -1,0 +1,5 @@
+packages:
+  - packages/*
+minimumReleaseAgeExclude:
+  - '@cintelisai/diagram-agent@0.2.0'
+  - '@cintelisai/motion-agent@0.2.0'
