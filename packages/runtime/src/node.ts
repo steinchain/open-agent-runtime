@@ -6,7 +6,7 @@ import { mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import type { PackedExports } from '@standardagents/spec';
+import type { PackedExports } from '@cintelisai/agent-spec';
 
 import { RuntimeError } from './errors.js';
 import { assertPackedExports } from './registry.js';
@@ -110,7 +110,7 @@ async function entryOfPackage(name: string, from: string): Promise<string | null
 }
 
 /**
- * Loads a packed Standard Agent package. `specifier` is a package name, found
+ * Loads an agent package. `specifier` is a package name, found
  * from `from` the way Node finds any package, or a path to a package folder
  * or to its entry file.
  */

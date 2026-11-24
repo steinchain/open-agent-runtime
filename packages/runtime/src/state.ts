@@ -1,8 +1,8 @@
-// The `state` object that tools, hooks and handlers receive: the
-// specification's ThreadState, for one thread.
+// The `state` object that tools, hooks and handlers receive: the format's
+// ThreadState, for one thread.
 //
-// Every member of ThreadState is here. The ones this runtime does not
-// implement yet throw an UnsupportedFeatureError that names them.
+// Every member of ThreadState is here. The ones that are not in this version
+// of the format throw an UnsupportedFeatureError that names them.
 
 import type {
   EnvValueType,
@@ -19,7 +19,7 @@ import type {
   ThreadStatus,
   ToolResult,
   WriteFileOptions,
-} from '@standardagents/spec';
+} from '@cintelisai/agent-spec';
 
 import type { Execution, Scope } from './engine.js';
 import { RuntimeError, UnsupportedFeatureError } from './errors.js';
@@ -116,7 +116,6 @@ export function createState(runtime: Runtime, thread: ThreadData, execution: Exe
     agentId: thread.agent,
     userId: thread.userId,
     createdAt: thread.createdAt,
-    children: [],
     get terminated() {
       return thread.terminated;
     },
@@ -244,8 +243,6 @@ export function createState(runtime: Runtime, thread: ThreadData, execution: Exe
       return run.invoke({ ...scope, uses: undefined, toolEnv: undefined }, callable, args);
     },
     scheduleEffect: () => unsupported('scheduled effects (scheduleEffect)'),
-    getScheduledEffects: async () => [],
-    removeScheduledEffect: async () => false,
     runAgent: () => unsupported('runAgent()'),
     async terminate(): Promise<void> {
       thread.terminated = nowMicros();
@@ -282,10 +279,6 @@ export function createState(runtime: Runtime, thread: ThreadData, execution: Exe
       const all = thread.userId ? await runtime.store.listUserValues(thread.userId) : [];
       const matching = all.filter((entry) => !options?.prefix || entry.key.startsWith(options.prefix));
       return matching.slice(0, options?.limit ?? matching.length) as never;
-    },
-    user: async () => null,
-    get skills(): never {
-      return unsupported('skills');
     },
 
     // ---------------------------------------------------------------- files
@@ -326,7 +319,6 @@ export function createState(runtime: Runtime, thread: ThreadData, execution: Exe
     getFileStats: async () => files.stats(),
     grepFiles: async (pattern: string) => files.grep(pattern),
     findFiles: async (pattern: string) => files.find(pattern),
-    getFileThumbnail: async () => null,
 
     // ------------------------------------------------------------ execution
     status: async (): Promise<ThreadStatus> => thread.status,
@@ -337,10 +329,11 @@ export function createState(runtime: Runtime, thread: ThreadData, execution: Exe
     runCode: () => unsupported('code execution (runCode)'),
   };
 
-  // Fails to compile if the specification's ThreadState gains a member that
-  // is not handled above. Optional members are left out on purpose.
-  type Missing = Exclude<keyof ThreadState, keyof typeof state | 'runtimeStreams' | '_notPackableRuntimeContext'>;
-  const complete: [Missing] extends [never] ? true : Missing = true;
+  // Fails to compile if the format's ThreadState has a member that is not
+  // handled above, or if something above is not in the format.
+  type Missing = Exclude<keyof ThreadState, keyof typeof state>;
+  type Extra = Exclude<keyof typeof state, keyof ThreadState>;
+  const complete: [Missing | Extra] extends [never] ? true : Missing | Extra = true;
   void complete;
 
   return state as unknown as ThreadState;

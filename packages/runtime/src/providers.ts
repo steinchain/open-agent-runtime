@@ -9,7 +9,7 @@ import type {
   ProviderFactoryConfig,
   ProviderInstance,
   ThreadState,
-} from '@standardagents/spec';
+} from '@cintelisai/agent-spec';
 
 import { RuntimeError } from './errors.js';
 import { isRecord } from './util.js';
@@ -36,7 +36,7 @@ const probed = new WeakMap<ProviderFactory, string>();
 /**
  * The name a factory goes by: the one given to defineProvider(), the
  * function's own, or the one a provider it makes reports. A factory has no
- * name of its own in the specification, so the last is often the only way.
+ * name of its own in the format, so the last is often the only way.
  */
 export function providerName(factory: ProviderFactory): string {
   const declared = factory.providerDefinition?.name || (factory as { name?: string }).name;

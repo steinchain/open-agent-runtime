@@ -5,7 +5,7 @@
 // written `package/agent`, and only that package's entry agents can be
 // reached that way.
 
-import { parseQualifiedName } from '@standardagents/spec';
+import { parseQualifiedName } from '@cintelisai/agent-spec';
 import type {
   AgentDefinition,
   HandlerDefinition,
@@ -15,11 +15,11 @@ import type {
   PackedExports,
   PromptDefinition,
   ToolDefinition,
-} from '@standardagents/spec';
+} from '@cintelisai/agent-spec';
 
 import { RuntimeError } from './errors.js';
 
-export type AnyTool = ToolDefinition<unknown, any, any>;
+export type AnyTool = ToolDefinition<any>;
 export type AnyHook = HookDefinitionResult<HookName>;
 
 type Kind = 'agents' | 'prompts' | 'tools' | 'models' | 'handlers' | 'hooks';
@@ -40,19 +40,19 @@ export type Callable =
 
 const REGISTRIES: Kind[] = ['agents', 'prompts', 'tools', 'models', 'handlers', 'hooks'];
 
-/** Checks that a module has the shape of a packed Standard Agent package. */
+/** Checks that a module has the shape of an agent package. */
 export function assertPackedExports(value: unknown, from = 'The package'): asserts value is PackedExports {
   const exports = value as Partial<PackedExports> | null;
   const meta = exports?.__meta;
   if (!meta || typeof meta.packageId !== 'string' || !Array.isArray(meta.entryAgents)) {
     throw new RuntimeError(
       'not_a_package',
-      `${from} is not a packed Standard Agent package: it has no __meta with a packageId and entryAgents.`,
+      `${from} is not an agent package: it has no __meta with a packageId and entryAgents.`,
     );
   }
   for (const kind of REGISTRIES) {
     if (typeof exports?.[kind] !== 'object' || exports[kind] === null) {
-      throw new RuntimeError('not_a_package', `${from} is not a packed Standard Agent package: it has no '${kind}' registry.`);
+      throw new RuntimeError('not_a_package', `${from} is not an agent package: it has no '${kind}' registry.`);
     }
   }
 }

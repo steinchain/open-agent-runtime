@@ -1,0 +1,20 @@
+{
+  "name": "@cintelisai/sketch-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An example agent package for Open Agent Runtime: it draws simple pictures as SVG files.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": "./index.mjs"
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@cintelisai/agent-spec": "workspace:^",
+    "zod": "^4.0.0"
+  }
+}

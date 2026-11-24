@@ -9,7 +9,7 @@ import type {
   GrepResult,
   ReaddirResult,
   WriteFileOptions,
-} from '@standardagents/spec';
+} from '@cintelisai/agent-spec';
 
 import { RuntimeError } from './errors.js';
 import type { StoredFile, ThreadData } from './store.js';

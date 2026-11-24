@@ -9,7 +9,7 @@ import type {
   ProviderResponse,
   ProviderStreamChunk,
   ProviderUsage,
-} from '@standardagents/spec';
+} from '@cintelisai/agent-spec';
 
 /** What the model does in one step: say something, call tools, or both. */
 export interface ScriptedStep {

@@ -4,7 +4,7 @@
 let lastMicros = 0;
 
 /**
- * The time in microseconds since the epoch, as the specification stores it.
+ * The time in microseconds since the epoch, as the format stores it.
  * Two calls never return the same value, so it also orders messages.
  */
 export function nowMicros(): number {

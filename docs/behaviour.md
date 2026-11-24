@@ -1,8 +1,8 @@
-# How this runtime reads the specification
+# How this runtime behaves
 
-The specification is a set of TypeScript types with comments. In some places
-it does not say exactly what a runtime does. This page lists the readings this
-runtime made, so that an agent's author can tell what to expect.
+The Open Agent format is a set of TypeScript types with comments. This page
+says what the runtime does in the places where the types alone do not, so
+that an agent's author can tell what to expect.
 
 ## Names
 
@@ -19,8 +19,8 @@ runtime made, so that an agent's author can tell what to expect.
 - Every stored message records the side that wrote it, in `metadata.side`.
 - A model sees its own side's messages as `assistant` and the other side's as
   `user`. It sees only its own side's tool calls.
-- Side B's answers are stored with the role `user`, as the specification's
-  `queueMessage` describes. Side B's tool calls are stored as silent messages.
+- Side B's answers are stored with the role `user`, as `queueMessage`
+  describes. Side B's tool calls are stored as silent messages.
 - A run goes on, side after side, until a person is next, a session tool ends
   it, or the turn limit is reached.
 
@@ -42,7 +42,7 @@ runtime made, so that an agent's author can tell what to expect.
 
 ## Limits
 
-The specification names these limits and gives no default for them.
+The format names these limits and gives no default for them.
 
 | Limit | Default here | Change it with |
 |---|---|---|
@@ -83,15 +83,16 @@ The runtime's `env` option is separate. It is where provider keys such as
 
 ## Provider keys
 
-A model definition holds a provider factory, and the specification gives a
-factory no name. The runtime finds the name from `defineProvider()`, from the
-function, or by making a provider and reading the name it reports. The key is
+A model definition holds a provider factory, and the format gives a factory
+no name of its own. The runtime finds the name from the factory's
+`providerDefinition`, from the function, as `namedProvider()` sets it, or by
+making a provider and reading the name it reports. The key is
 then read from the factory's declared setting, or from `<NAME>_API_KEY`.
 
 ## Reasoning blocks and edited history
 
 Current Claude models check that the reasoning they produced comes back in
-the conversation that produced it. A Standard Agent may change that
+the conversation that produced it. An agent may change that
 conversation: `includePastTools: false` does, and so can a hook. The Anthropic
 provider therefore asks the API to drop reasoning blocks that no longer
 match, in place of failing the request. Set `dropMismatchedThinking: false`

@@ -1,7 +1,7 @@
 {
   "name": "@cintelisai/agent-anthropic",
   "version": "0.1.0",
-  "description": "An open Anthropic provider for Standard Agents: runs a Standard Agent's models on Claude, through the official Anthropic SDK.",
+  "description": "An open Anthropic provider for Open Agent Runtime: runs an agent's models on Claude, through the official Anthropic SDK.",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -18,7 +18,6 @@
     "node": ">=22"
   },
   "keywords": [
-    "standardagent",
     "agent",
     "provider",
     "anthropic",
@@ -35,12 +34,12 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.0.0",
-    "@standardagents/spec": "^0.45.10",
+    "@cintelisai/agent-spec": "workspace:^",
     "zod": "^4.0.0"
   },
   "devDependencies": {
     "@cintelisai/agent-runtime": "workspace:*",
-    "@cintelisai/motion-agent": "0.2.0",
+    "@cintelisai/sketch-agent": "workspace:*",
     "@types/node": "^24.0.0",
     "typescript": "^7.0.2"
   }

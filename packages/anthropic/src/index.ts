@@ -1,4 +1,4 @@
-// An Anthropic provider for Standard Agents, on the official Anthropic SDK.
+// An Anthropic provider for Open Agent Runtime, on the official Anthropic SDK.
 //
 // A model definition names a provider factory. This is one for Claude:
 //
@@ -9,7 +9,7 @@
 // that a package was written with.
 
 import Anthropic from '@anthropic-ai/sdk';
-import { ProviderError } from '@standardagents/spec';
+import { ProviderError } from '@cintelisai/agent-spec';
 import type {
   ProviderFactoryConfig,
   ProviderFactoryWithOptions,
@@ -22,7 +22,7 @@ import type {
   ProviderToolCallPart,
   ProviderUsage,
   ToolDefinition,
-} from '@standardagents/spec';
+} from '@cintelisai/agent-spec';
 import { z } from 'zod';
 
 import { buildRequest, RAW_FORMAT, SERVER_TOOLS, type ApiMessage, type Block } from './convert.js';
@@ -81,7 +81,7 @@ function finishReason(stop: string | null | undefined, hasToolCalls: boolean): P
   return 'stop';
 }
 
-/** Turns an SDK error into the specification's provider error. */
+/** Turns an SDK error into the format's provider error. */
 function toProviderError(error: unknown): unknown {
   if (error instanceof ProviderError || error instanceof Anthropic.APIUserAbortError) return error;
   const options = { cause: error, origin: ORIGIN };
@@ -113,7 +113,7 @@ function refusal(details: unknown): ProviderError {
   );
 }
 
-/** What a finished answer holds, in the specification's terms. */
+/** What a finished answer holds, in the format's terms. */
 function readMessage(message: { content: Block[]; stop_reason?: string | null; stop_details?: unknown; usage: ApiUsage; model: string }) {
   const text = message.content.filter((block) => block.type === 'text').map((block) => block.text as string).join('');
   const reasoning = message.content.filter((block) => block.type === 'thinking').map((block) => block.thinking as string).filter(Boolean).join('\n\n');
@@ -229,7 +229,7 @@ function createProvider(config: ProviderFactoryConfig): ProviderInstance {
         throw new ProviderError('The model paused more times than this provider follows.', 'unknown', undefined, undefined, { origin: ORIGIN });
       };
       const chunks = run();
-      // Errors come out in the specification's form, wherever in the stream they happen.
+      // Errors come out in the format's form, wherever in the stream they happen.
       return {
         [Symbol.asyncIterator]: () => ({
           next: () => chunks.next().catch((error) => Promise.reject(toProviderError(error))),
@@ -259,11 +259,10 @@ function createProvider(config: ProviderFactoryConfig): ProviderInstance {
             description: tool.description,
             args: null,
             variables: [],
-            tenvs: null,
             executionMode: 'provider',
             executionProvider: 'anthropic',
             execute: async () => ({ status: 'success', result: 'Run by the provider.' }),
-          } as unknown as ToolDefinition<unknown, null, null>,
+          } satisfies ToolDefinition,
         ]),
       );
     },

@@ -5,7 +5,7 @@
 // step. The turn ends when the model answers without calling a tool, or when
 // one of the side's stop tools is called.
 
-import { ProviderError } from '@standardagents/spec';
+import { ProviderError } from '@cintelisai/agent-spec';
 import type {
   AgentDefinition,
   AttachmentRef,
@@ -24,7 +24,7 @@ import type {
   SubpromptConfig,
   ToolAttachment,
   ToolResult,
-} from '@standardagents/spec';
+} from '@cintelisai/agent-spec';
 import { z } from 'zod';
 
 import { RuntimeError, UnsupportedFeatureError } from './errors.js';

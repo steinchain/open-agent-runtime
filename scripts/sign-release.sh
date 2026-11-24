@@ -3,7 +3,7 @@
 # each tag into a DRAFT; nothing reaches npm until this signs it, with a key
 # that never leaves the maintainer's machine:
 #
-#   scripts/sign-release.sh diagram-agent-v0.1.0 [path/to/private/key]
+#   scripts/sign-release.sh runtime-v0.1.0 [path/to/private/key]
 #
 # It checks the draft first: the tarball and checksums.txt were built by this
 # repository's release workflow (build attestation), and the tarball matches

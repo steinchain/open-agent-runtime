@@ -1,8 +1,9 @@
 # @cintelisai/agent-anthropic
 
-An open-source Anthropic provider for [Standard Agents](https://standardagentspec.com),
-built on the official Anthropic SDK. It runs a Standard Agent's models on
-Claude, under the MIT licence.
+An open-source Anthropic provider for
+[Open Agent Runtime](https://github.com/cintelis/open-agent-runtime), built on
+the official Anthropic SDK. It runs an agent's models on Claude, under the
+MIT licence.
 
 ```bash
 npm install @cintelisai/agent-anthropic
@@ -11,7 +12,7 @@ npm install @cintelisai/agent-anthropic
 In a model definition:
 
 ```ts
-import { defineModel } from '@standardagents/spec';
+import { defineModel } from '@cintelisai/agent-spec';
 import { anthropic } from '@cintelisai/agent-anthropic';
 
 export default defineModel({
@@ -46,8 +47,7 @@ The API key is read from `ANTHROPIC_API_KEY`. With no key, the SDK uses
 - **Reports what each request cost**, for models whose price it knows.
 - **Runs the API's own tools**: `web_search`, `web_fetch` and
   `code_execution`, for a model that lists them under `providerTools`.
-- **Sends every request through the `fetch` a runtime gives it**, as the
-  specification asks.
+- **Sends every request through the `fetch` a runtime gives it**.
 
 ## Options
 
@@ -74,4 +74,4 @@ package's tests use no API key, so they do not call the live API.
 
 ## Licence
 
-MIT. Not affiliated with Anthropic, Standard Agents or FormKit Inc.
+MIT. Not affiliated with Anthropic.

@@ -1,6 +1,6 @@
 // What a run reports while it happens.
 
-import type { AttachmentRef, HookToolCall, Message, ProviderUsage, ThreadStatus, ToolResult } from '@standardagents/spec';
+import type { AttachmentRef, HookToolCall, Message, ProviderUsage, ThreadStatus, ToolResult } from '@cintelisai/agent-spec';
 
 export type RuntimeEvent =
   /** The next piece of an answer, as the model writes it. */

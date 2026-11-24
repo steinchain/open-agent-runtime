@@ -6,6 +6,9 @@ importers:
   .:
     configDependencies: {}
     packageManagerDependencies:
+      '@pnpm/exe':
+        specifier: 12.11.2
+        version: 12.11.2
       pnpm:
         specifier: 12.11.2
         version: 12.11.2
@@ -89,6 +92,11 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@pnpm/exe@12.11.2':
+    resolution: {integrity: sha512-uUudrvXShgp6yYRL/6XjeB2B2kbjE/alBdVWjFBP0jDiOnV5R83OpCWuGtc+Tn4stk0DEgO/x+vhEUTUf4x+Yw==}
+    engines: {node: '>=18.*'}
+    hasBin: true
+
   pnpm@12.11.2:
     resolution: {integrity: sha512-JaUWUqGWeFr18ovabf6NxYLr76SsHRgCIc4TkCMcX7dmN4IupLbkYzznSs3LCnf3Ja8RutOBd/3t2u6BipVcuQ==}
     engines: {node: '>=18.*'}
@@ -138,6 +146,23 @@ snapshots:
   '@pnpm/exe.win32-x64@12.11.2':
     optional: true
 
+  '@pnpm/exe@12.11.2':
+    optionalDependencies:
+      '@pnpm/exe.android-arm64': 12.11.2
+      '@pnpm/exe.android-x64': 12.11.2
+      '@pnpm/exe.darwin-arm64': 12.11.2
+      '@pnpm/exe.darwin-x64': 12.11.2
+      '@pnpm/exe.freebsd-x64': 12.11.2
+      '@pnpm/exe.linux-arm64': 12.11.2
+      '@pnpm/exe.linux-arm64-musl': 12.11.2
+      '@pnpm/exe.linux-ppc64': 12.11.2
+      '@pnpm/exe.linux-riscv64': 12.11.2
+      '@pnpm/exe.linux-s390x': 12.11.2
+      '@pnpm/exe.linux-x64': 12.11.2
+      '@pnpm/exe.linux-x64-musl': 12.11.2
+      '@pnpm/exe.win32-arm64': 12.11.2
+      '@pnpm/exe.win32-x64': 12.11.2
+
   pnpm@12.11.2:
     optionalDependencies:
       '@pnpm/exe.android-arm64': 12.11.2
@@ -166,14 +191,32 @@ importers:
 
   .: {}
 
+  examples/notes-agent:
+    dependencies:
+      '@cintelisai/agent-spec':
+        specifier: workspace:^
+        version: link:../../packages/spec
+      zod:
+        specifier: ^4.0.0
+        version: 4.6.7
+
+  examples/sketch-agent:
+    dependencies:
+      '@cintelisai/agent-spec':
+        specifier: workspace:^
+        version: link:../../packages/spec
+      zod:
+        specifier: ^4.0.0
+        version: 4.6.7
+
   packages/anthropic:
     dependencies:
       '@anthropic-ai/sdk':
         specifier: ^1.0.0
         version: 1.8.0(zod@4.6.7)
-      '@standardagents/spec':
-        specifier: ^0.45.10
-        version: 0.45.10
+      '@cintelisai/agent-spec':
+        specifier: workspace:^
+        version: link:../spec
       zod:
         specifier: ^4.0.0
         version: 4.6.7
@@ -181,9 +224,9 @@ importers:
       '@cintelisai/agent-runtime':
         specifier: workspace:*
         version: link:../runtime
-      '@cintelisai/motion-agent':
-        specifier: 0.2.0
-        version: 0.2.0(@standardagents/spec@0.45.10)
+      '@cintelisai/sketch-agent':
+        specifier: workspace:*
+        version: link:../../examples/sketch-agent
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.2
@@ -199,16 +242,16 @@ importers:
       '@cintelisai/agent-runtime':
         specifier: workspace:^
         version: link:../runtime
-      '@standardagents/spec':
-        specifier: ^0.45.10
-        version: 0.45.10
+      '@cintelisai/agent-spec':
+        specifier: workspace:^
+        version: link:../spec
     devDependencies:
-      '@cintelisai/diagram-agent':
-        specifier: 0.2.0
-        version: 0.2.0(@standardagents/spec@0.45.10)
-      '@cintelisai/motion-agent':
-        specifier: 0.2.0
-        version: 0.2.0(@standardagents/spec@0.45.10)
+      '@cintelisai/notes-agent':
+        specifier: workspace:*
+        version: link:../../examples/notes-agent
+      '@cintelisai/sketch-agent':
+        specifier: workspace:*
+        version: link:../../examples/sketch-agent
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.2
@@ -218,19 +261,19 @@ importers:
 
   packages/runtime:
     dependencies:
-      '@standardagents/spec':
-        specifier: ^0.45.10
-        version: 0.45.10
+      '@cintelisai/agent-spec':
+        specifier: workspace:^
+        version: link:../spec
       zod:
         specifier: ^4.0.0
         version: 4.6.7
     devDependencies:
-      '@cintelisai/diagram-agent':
-        specifier: 0.2.0
-        version: 0.2.0(@standardagents/spec@0.45.10)
-      '@cintelisai/motion-agent':
-        specifier: 0.2.0
-        version: 0.2.0(@standardagents/spec@0.45.10)
+      '@cintelisai/notes-agent':
+        specifier: workspace:*
+        version: link:../../examples/notes-agent
+      '@cintelisai/sketch-agent':
+        specifier: workspace:*
+        version: link:../../examples/sketch-agent
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.2
@@ -238,16 +281,13 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
 
-packages:
+  packages/spec:
+    devDependencies:
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
 
-  '@anthropic-ai/sdk@0.104.2':
-    resolution: {integrity: sha512-s1wEVDAtEwkS7Ajgep6PZKJLFqybRkmD3Byz+iVVsSpbDY0gjROXE9aOft6V3PMqynn3NTcycV5whga9tCzmKA==}
-    hasBin: true
-    peerDependencies:
-      zod: ^3.25.0 || ^4.0.0
-    peerDependenciesMeta:
-      zod:
-        optional: true
+packages:
 
   '@anthropic-ai/sdk@1.8.0':
     resolution: {integrity: sha512-yDOArk2+Qpd/djEKmZjrv7JZ+pn5iBHARJ9PAdvfhGf4H5wNqTgY/2K0/yDKdQdm8G8hrNQchMlBAHpPK7yBfg==}
@@ -262,37 +302,12 @@ packages:
     resolution: {integrity: sha512-Y5tqevQaUAZhhj82BpYMNC1ssvLQTVAfwKdm8iy8qwmhvC2/CpcAu8OC+QEtjM7pMk7knx83u1Qj8gzkicyelw==}
     engines: {node: '>=6.9.0'}
 
-  '@cintelisai/diagram-agent@0.2.0':
-    resolution: {integrity: sha512-1fOjxFm4hXqz2LRVttgVaUf/3PIl9aJs4NYzqeWW+dbrC0x4b1nrxUriXoAmm4Dcxal1y+2MEKDAVbjGHt9S3A==}
-    engines: {node: '>=22'}
-    hasBin: true
-    peerDependencies:
-      '@standardagents/spec': ^0.45.10
-
-  '@cintelisai/motion-agent@0.2.0':
-    resolution: {integrity: sha512-6Yb8MunleyJreq9khcWb0eS0+SVXwKsqHDwfTfocw2Bk1+SX/OtdlcwylOU2hcWttzqUDSSl7ZUgx9Z+aT7l2w==}
-    engines: {node: '>=22'}
-    hasBin: true
-    peerDependencies:
-      '@standardagents/spec': ^0.45.10
-
   '@opentelemetry/api@1.10.0':
     resolution: {integrity: sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ==}
     engines: {node: '>=8.0.0'}
 
   '@stablelib/base64@1.0.1':
     resolution: {integrity: sha512-1bnPQqSxSuc3Ii6MhBysoWCg58j97aUjuCSZrGSmDxNqtytIi0k8utUenAwTZN4V5mXXYGsVUI9zeBqy+jBOSQ==}
-
-  '@standardagents/anthropic@0.45.10':
-    resolution: {integrity: sha512-iTp1vVaiLjJ0i+W9cjYp5mFQ2JSaG9m5v8h6g2Ra/vcCuzp2hLkaDuCWkd8x9nGRbSBZQhFUXyBLwMdrB/i2ow==}
-    peerDependencies:
-      '@standardagents/spec': 0.45.10
-
-  '@standardagents/provider-pricing@0.45.10':
-    resolution: {integrity: sha512-NmIPXRBnqy01qL7G5ExawVFOdO+eb2CS7wiyQ8gK8bF4Q9X3wAmuVrQi2EUDZDmDbgpVMePsLqTSkQeMn7dSOA==}
-
-  '@standardagents/spec@0.45.10':
-    resolution: {integrity: sha512-Wk05PWGQGlXIajrBy1YIf3oakFYezHNsZkpBV4E0WlH70XgYb88MIzmCu6D7JEJtDxHbAe0nnimOrrjmKimnDg==}
 
   '@types/node@24.19.2':
     resolution: {integrity: sha512-93d49wCWJkCyN87MxLpNN6KXPCwFw7bVUg79mGUV1OS40JGWwVCr8n61DXCSqz7CV6/VfPkb7xec7uP2M+QHWQ==}
@@ -417,17 +432,6 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  animejs@4.5.0:
-    resolution: {integrity: sha512-NQimYX+lz8WaXonGS9zVVoviCIAjONeJayxacUditaivYLqyXgGjFKjuyl0aUUhFKm5MriX9ty1TGovNzoJQWA==}
-    peerDependencies:
-      '@types/three': '>=0.150.0'
-      three: '>=0.150.0'
-    peerDependenciesMeta:
-      '@types/three':
-        optional: true
-      three:
-        optional: true
-
   fast-sha256@1.3.0:
     resolution: {integrity: sha512-n11RGP/lrWEFI/bWdygLxhI+pVeo1ZYIVwvvPkW7azl/rOy+F3HYRZ2K5zeE9mmkhQppyv9sQFx0JM9UabnpPQ==}
 
@@ -454,13 +458,6 @@ packages:
 
 snapshots:
 
-  '@anthropic-ai/sdk@0.104.2(zod@4.6.7)':
-    dependencies:
-      json-schema-to-ts: 3.1.1
-      standardwebhooks: 1.1.1
-    optionalDependencies:
-      zod: 4.6.7
-
   '@anthropic-ai/sdk@1.8.0(zod@4.6.7)':
     dependencies:
       '@opentelemetry/api': 1.10.0
@@ -471,38 +468,9 @@ snapshots:
 
   '@babel/runtime@7.29.14': {}
 
-  '@cintelisai/diagram-agent@0.2.0(@standardagents/spec@0.45.10)':
-    dependencies:
-      '@standardagents/anthropic': 0.45.10(@standardagents/spec@0.45.10)
-      '@standardagents/spec': 0.45.10
-      zod: 4.6.7
-
-  '@cintelisai/motion-agent@0.2.0(@standardagents/spec@0.45.10)':
-    dependencies:
-      '@standardagents/anthropic': 0.45.10(@standardagents/spec@0.45.10)
-      '@standardagents/spec': 0.45.10
-      animejs: 4.5.0
-      zod: 4.6.7
-    transitivePeerDependencies:
-      - '@types/three'
-      - three
-
   '@opentelemetry/api@1.10.0': {}
 
   '@stablelib/base64@1.0.1': {}
-
-  '@standardagents/anthropic@0.45.10(@standardagents/spec@0.45.10)':
-    dependencies:
-      '@anthropic-ai/sdk': 0.104.2(zod@4.6.7)
-      '@standardagents/provider-pricing': 0.45.10
-      '@standardagents/spec': 0.45.10
-      zod: 4.6.7
-
-  '@standardagents/provider-pricing@0.45.10': {}
-
-  '@standardagents/spec@0.45.10':
-    dependencies:
-      zod: 4.6.7
 
   '@types/node@24.19.2':
     dependencies:
@@ -567,8 +535,6 @@ snapshots:
 
   '@typescript/typescript-win32-x64@7.0.2':
     optional: true
-
-  animejs@4.5.0: {}
 
   fast-sha256@1.3.0: {}
 

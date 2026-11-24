@@ -1,0 +1,38 @@
+{
+  "name": "@cintelisai/agent-spec",
+  "version": "0.1.0",
+  "description": "The Open Agent format: the types of an agent package, and the functions that define its parts.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "agent",
+    "llm",
+    "tools",
+    "format"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cintelis/open-agent-runtime.git",
+    "directory": "packages/spec"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "pnpm run build && node --test \"test/*.test.mjs\""
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

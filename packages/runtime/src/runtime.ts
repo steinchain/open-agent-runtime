@@ -1,6 +1,6 @@
 // The public face of the runtime: load packages, start threads, send messages.
 
-import type { AttachmentRef, FetchLike, Message, ProviderFactory, ThreadState, ThreadStatus, ToolAttachment } from '@standardagents/spec';
+import type { AttachmentRef, FetchLike, Message, ProviderFactory, ThreadState, ThreadStatus, ToolAttachment } from '@cintelisai/agent-spec';
 
 import { Execution } from './engine.js';
 import { RuntimeError } from './errors.js';
@@ -14,7 +14,7 @@ import { MemoryStore, type ThreadData, type ThreadStore } from './store.js';
 import { EventQueue, newId, nowMicros } from './util.js';
 
 export interface RuntimeOptions {
-  /** Packed Standard Agent packages: the modules themselves, as `import()` gives them. */
+  /** Agent packages: the modules themselves, as `import()` gives them. */
   packages: readonly unknown[];
   /** Where threads are kept. In memory when not given. */
   store?: ThreadStore;
@@ -82,7 +82,7 @@ export class Thread {
     return this.active !== null;
   }
 
-  /** The specification's ThreadState for this thread, as a tool would see it. */
+  /** The format's ThreadState for this thread, as a tool would see it. */
   state(): ThreadState {
     return createState(this.runtime, this.data, this.active);
   }

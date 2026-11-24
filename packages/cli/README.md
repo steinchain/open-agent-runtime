@@ -1,14 +1,13 @@
 # @cintelisai/agent-cli
 
-Talk to a [Standard Agent](https://standardagentspec.com) package in a
-terminal, on an [open runtime](https://github.com/cintelis/open-agent-runtime).
+Talk to an agent package in a terminal, on
+[Open Agent Runtime](https://github.com/cintelis/open-agent-runtime).
 
 ```bash
 npm install -g @cintelisai/agent-cli
-npm install @cintelisai/motion-agent
 
 export ANTHROPIC_API_KEY=...
-agent chat @cintelisai/motion-agent
+agent chat ./sketch-agent
 ```
 
 ## Commands
@@ -40,14 +39,14 @@ a path to a package folder.
 
 ```bash
 # What is in a package
-agent inspect @cintelisai/diagram-agent
+agent inspect ./notes-agent
 
 # One request, on a cheaper model, with the files in ./out
-agent run @cintelisai/diagram-agent "The architecture of a web shop" --model claude-haiku-5-5 --out out
+agent run ./notes-agent "Remember that the door code is on the fridge" --model claude-haiku-5-5 --out out
 
 # A conversation you can come back to
-agent chat @cintelisai/motion-agent --threads .threads
-agent chat @cintelisai/motion-agent --threads .threads --thread <id>
+agent chat ./sketch-agent --threads .threads
+agent chat ./sketch-agent --threads .threads --thread <id>
 ```
 
 Packages that name an `anthropic` provider run on
@@ -56,4 +55,4 @@ Other providers are not built in yet.
 
 ## Licence
 
-MIT. Not affiliated with Standard Agents or FormKit Inc.
+MIT.

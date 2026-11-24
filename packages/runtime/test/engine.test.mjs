@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 
-import { defineAgent, defineHandler, defineHook, defineModel, definePrompt, defineTool, ProviderError } from '@standardagents/spec';
+import { defineAgent, defineHandler, defineHook, defineModel, definePrompt, defineTool, ProviderError } from '@cintelisai/agent-spec';
 import { z } from 'zod';
 
 import { Runtime, UnsupportedFeatureError } from '../dist/index.js';

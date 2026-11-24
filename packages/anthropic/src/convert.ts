@@ -1,7 +1,7 @@
-// Turns a Standard Agent request into a request to the Messages API.
+// Turns the format's request to a model into a request to the Messages API.
 
-import type { ContentPart, ProviderAssistantMessage, ProviderRequest, ProviderTool } from '@standardagents/spec';
-import { mapReasoningLevel } from '@standardagents/spec';
+import type { ContentPart, ProviderAssistantMessage, ProviderRequest, ProviderTool } from '@cintelisai/agent-spec';
+import { mapReasoningLevel } from '@cintelisai/agent-spec';
 
 import { hasServerFallback, rejectsForcedTool, thinkingStyle } from './models.js';
 
@@ -133,7 +133,7 @@ function toApiTool(tool: ProviderTool, eager: boolean): Block | null {
   } as Block;
 }
 
-/** Maps the specification's 0 to 100 reasoning level onto the API's effort levels. */
+/** Maps the format's 0 to 100 reasoning level onto the API's effort levels. */
 function effortFor(level: number, levels: Record<number, string | null> | undefined): string | null {
   if (levels) return mapReasoningLevel(level, levels);
   if (level <= 20) return 'low';

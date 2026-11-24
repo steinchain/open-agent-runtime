@@ -1,7 +1,7 @@
 #!/bin/sh
 # Verify a release of a sample agent before using it:
 #
-#   scripts/verify-release.sh diagram-agent-v0.1.0
+#   scripts/verify-release.sh runtime-v0.1.0
 #
 # 1. checksums.txt is signed with the Cintelis release key (ssh-keygen -Y verify)
 # 2. the tarball in the release matches the signed checksums

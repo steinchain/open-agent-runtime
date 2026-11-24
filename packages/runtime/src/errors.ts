@@ -10,9 +10,9 @@ export class RuntimeError extends Error {
 }
 
 /**
- * A part of the Standard Agent Specification this runtime does not implement
- * yet. It is thrown at the moment an agent uses that part, with its name, so
- * that nothing is skipped quietly.
+ * Something an agent asked for that is not in this version of the format. It
+ * is thrown at the moment the agent uses it, with its name, so that nothing
+ * is skipped quietly.
  */
 export class UnsupportedFeatureError extends RuntimeError {
   readonly feature: string;

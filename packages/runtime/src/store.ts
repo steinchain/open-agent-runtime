@@ -4,7 +4,7 @@
 // records. That is simple enough to put behind any storage: memory here, a
 // folder of files in ./node.ts, a Durable Object or a database later.
 
-import type { EnvValueType, Message, ThreadStatus } from '@standardagents/spec';
+import type { EnvValueType, Message, ThreadStatus } from '@cintelisai/agent-spec';
 
 /** A file or a folder in a thread's file system. */
 export interface StoredFile {

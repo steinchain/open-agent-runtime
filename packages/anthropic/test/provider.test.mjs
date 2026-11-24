@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { ProviderError } from '@standardagents/spec';
+import { ProviderError } from '@cintelisai/agent-spec';
 import { Runtime } from '@cintelisai/agent-runtime';
 import { loadPackage } from '@cintelisai/agent-runtime/node';
 
@@ -278,15 +278,14 @@ test('a published agent runs on this provider, in this runtime', async () => {
     width: 200,
     height: 100,
     shapes: [{ id: 'b', type: 'circle', x: 40, y: 50, r: 10 }],
-    steps: [{ targets: ['b'], to: { x: 160 }, duration: 600 }],
   };
-  const first = [{ type: 'thinking', thinking: 'A simple move.', signature: 'sig-1' }, { type: 'tool_use', id: 't1', name: 'create_animation', input: ball }];
+  const first = [{ type: 'thinking', thinking: 'A simple move.', signature: 'sig-1' }, { type: 'tool_use', id: 't1', name: 'draw_sketch', input: ball }];
   const api = fakeApi([sse(first, { stop: 'tool_use' }), sse([{ type: 'text', text: 'Here it is.' }])]);
 
-  const motion = await loadPackage('@cintelisai/motion-agent', from);
-  // The package was written with another `anthropic` provider. This one takes its place.
-  const runtime = new Runtime({ packages: [motion], providers: { anthropic }, env: { ANTHROPIC_API_KEY: 'sk-ant-api03-test' }, fetch: api.fetch });
-  const thread = await runtime.createThread('motion_designer');
+  const sketch = await loadPackage('@cintelisai/sketch-agent', from);
+  // The package names the `anthropic` provider and carries none. This one takes its place.
+  const runtime = new Runtime({ packages: [sketch], providers: { anthropic }, env: { ANTHROPIC_API_KEY: 'sk-ant-api03-test' }, fetch: api.fetch });
+  const thread = await runtime.createThread('sketcher');
   const run = thread.send('A ball that moves');
   const reasoning = [];
   for await (const event of run) if (event.type === 'reasoning_chunk') reasoning.push(event.chunk);
@@ -297,7 +296,7 @@ test('a published agent runs on this provider, in this runtime', async () => {
   assert.deepEqual(reasoning, ['A simple move.']);
   assert.equal(api.calls[0].headers.authorization, 'Bearer sk-ant-api03-test');
   assert.equal(api.calls[0].body.model, 'claude-fable-5-2');
-  assert.equal(api.calls[0].body.system, (await motion.prompts.motion_designer()).prompt);
+  assert.equal(api.calls[0].body.system, (await sketch.prompts.sketcher()).prompt);
   // The second request carried the first turn back exactly, then the tool's result.
   const [, assistant, results] = api.calls[1].body.messages;
   assert.deepEqual(assistant.content, first);

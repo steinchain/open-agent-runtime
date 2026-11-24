@@ -1,4 +1,4 @@
-// The `agent` command: talk to a Standard Agent package in a terminal.
+// The `agent` command: talk to an agent package in a terminal.
 //
 //   agent chat <package>             a conversation
 //   agent run <package> "message"    one message, then exit
@@ -14,7 +14,7 @@ import { parseArgs } from 'node:util';
 import { anthropic } from '@cintelisai/agent-anthropic';
 import { Runtime, RuntimeError, type RunResult, type RuntimeEvent, type Thread } from '@cintelisai/agent-runtime';
 import { FileStore, loadPackage } from '@cintelisai/agent-runtime/node';
-import type { PackedExports, ProviderFactory } from '@standardagents/spec';
+import type { PackedExports, ProviderFactory } from '@cintelisai/agent-spec';
 
 export interface Io {
   write(text: string): void;
@@ -234,7 +234,7 @@ export async function main(argv: string[], io: Io): Promise<number> {
       if (!found) throw new RuntimeError('unknown_thread', `No conversation ${options.thread} is kept in ${options.threads ?? '(no --threads folder given)'}.`);
       thread = found;
     } else {
-      thread = await runtime.createThread(agentName);
+      thread = await runtime.createThread(agentName!);
     }
 
     if (command === 'run') {

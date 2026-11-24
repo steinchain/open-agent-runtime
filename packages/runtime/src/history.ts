@@ -14,7 +14,7 @@ import type {
   ProviderMessage,
   ProviderReasoningDetail,
   ProviderToolCallPart,
-} from '@standardagents/spec';
+} from '@cintelisai/agent-spec';
 
 import type { ThreadFiles } from './files.js';
 import { isRecord, parseJson, toBase64 } from './util.js';
@@ -141,7 +141,7 @@ function asContent(content: unknown): string | ContentPart[] {
   return typeof content === 'string' ? content : '';
 }
 
-/** Turns hook-facing messages into the specification's provider messages. */
+/** Turns hook-facing messages into the messages a provider is sent. */
 export function toProviderMessages(messages: LLMMessage[]): ProviderMessage[] {
   const result: ProviderMessage[] = [];
   for (const message of messages) {

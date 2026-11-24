@@ -11,7 +11,7 @@
 #
 # A tag is `<folder under packages/>-v<version>`, and the version must be the
 # one in that folder's package.json. The packages depend on each other, so
-# release them in this order: runtime, anthropic, cli.
+# release them in this order: spec, runtime, anthropic, cli.
 name: Release
 
 on:

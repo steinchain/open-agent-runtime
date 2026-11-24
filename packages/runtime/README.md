@@ -1,7 +1,8 @@
 # @cintelisai/agent-runtime
 
-An open-source runtime for [Standard Agents](https://standardagentspec.com).
-It loads a packed agent package and runs it, under the MIT licence.
+An open-source runtime for AI agents written in the
+[Open Agent format](https://github.com/cintelis/open-agent-runtime/tree/main/packages/spec).
+It loads an agent package and runs it, under the MIT licence.
 
 ```bash
 npm install @cintelisai/agent-runtime @cintelisai/agent-anthropic
@@ -13,13 +14,13 @@ import { loadPackage } from '@cintelisai/agent-runtime/node';
 import { anthropic } from '@cintelisai/agent-anthropic';
 
 const runtime = new Runtime({
-  packages: [await loadPackage('@cintelisai/motion-agent')],
+  packages: [await loadPackage('./sketch-agent')],
   env: process.env, // where the provider's API key is read from
   providers: { anthropic }, // use this provider for models that name `anthropic`
 });
 
-const thread = await runtime.createThread('motion_designer');
-const run = thread.send('A loading indicator with three dots');
+const thread = await runtime.createThread('sketcher');
+const run = thread.send('A ball beside a box');
 
 for await (const event of run) {
   if (event.type === 'message_chunk') process.stdout.write(event.chunk);
@@ -68,16 +69,15 @@ result from `run.done`.
 import { scriptedProvider } from '@cintelisai/agent-runtime/testing';
 
 const model = scriptedProvider([
-  { toolCalls: [{ name: 'create_animation', arguments: spec }] },
+  { toolCalls: [{ name: 'draw_sketch', arguments: sketch }] },
   { text: 'Here it is.' },
 ]);
-const runtime = new Runtime({ packages: [motion], providers: { anthropic: model } });
+const runtime = new Runtime({ packages: [sketchAgent], providers: { anthropic: model } });
 ```
 
-What the runtime supports, what it does not yet, and how it reads the
-specification are in the
-[repository](https://github.com/cintelis/open-agent-runtime).
+What the format holds, and how the runtime behaves where a choice had to be
+made, are in the [repository](https://github.com/cintelis/open-agent-runtime).
 
 ## Licence
 
-MIT. Not affiliated with Standard Agents or FormKit Inc.
+MIT.

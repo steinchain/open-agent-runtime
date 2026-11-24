@@ -1,17 +1,35 @@
 {
   "name": "@cintelisai/agent-cli",
   "version": "0.1.0",
-  "description": "Talk to a Standard Agent package in a terminal, on an open runtime.",
+  "description": "Talk to an agent package in a terminal, on Open Agent Runtime.",
   "license": "MIT",
   "type": "module",
-  "bin": { "agent": "./bin/agent.mjs" },
-  "exports": {
-    ".": { "types": "./dist/main.d.ts", "import": "./dist/main.js" }
+  "bin": {
+    "agent": "./bin/agent.mjs"
   },
-  "files": ["dist", "bin"],
-  "engines": { "node": ">=22" },
-  "keywords": ["standardagent", "agent", "cli", "llm"],
-  "repository": { "type": "git", "url": "git+https://github.com/cintelis/open-agent-runtime.git", "directory": "packages/cli" },
+  "exports": {
+    ".": {
+      "types": "./dist/main.d.ts",
+      "import": "./dist/main.js"
+    }
+  },
+  "files": [
+    "dist",
+    "bin"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "agent",
+    "cli",
+    "llm"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cintelis/open-agent-runtime.git",
+    "directory": "packages/cli"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "pnpm run build && node --test \"test/*.test.mjs\""
@@ -19,11 +37,11 @@
   "dependencies": {
     "@cintelisai/agent-anthropic": "workspace:^",
     "@cintelisai/agent-runtime": "workspace:^",
-    "@standardagents/spec": "^0.45.10"
+    "@cintelisai/agent-spec": "workspace:^"
   },
   "devDependencies": {
-    "@cintelisai/diagram-agent": "0.2.0",
-    "@cintelisai/motion-agent": "0.2.0",
+    "@cintelisai/notes-agent": "workspace:*",
+    "@cintelisai/sketch-agent": "workspace:*",
     "@types/node": "^24.0.0",
     "typescript": "^7.0.2"
   }
