@@ -1,7 +1,7 @@
 # @cintelisai/agent-cli
 
 Talk to an agent package in a terminal, on
-[Open Agent Runtime](https://github.com/cintelis/open-agent-runtime).
+[Open Agent Runtime](https://github.com/steinchain/open-agent-runtime).
 
 ```bash
 npm install -g @cintelisai/agent-cli

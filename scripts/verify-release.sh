@@ -11,7 +11,7 @@
 # Needs: curl, ssh-keygen (OpenSSH 8.1+), sha256sum or shasum.
 set -eu
 
-REPO="cintelis/open-agent-runtime"
+REPO="steinchain/open-agent-runtime"
 NS="open-agent-runtime-release"
 # the release signing key; also in scripts/release_key.pub
 RELEASE_KEY="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOCB3IaMc3Lc4JvPv6rWCVLpTjmvvPrhFFPST0NSsypP"

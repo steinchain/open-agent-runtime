@@ -1,7 +1,7 @@
 # @cintelisai/agent-anthropic
 
 An open-source Anthropic provider for
-[Open Agent Runtime](https://github.com/cintelis/open-agent-runtime), built on
+[Open Agent Runtime](https://github.com/steinchain/open-agent-runtime), built on
 the official Anthropic SDK. It runs an agent's models on Claude, under the
 MIT licence.
 

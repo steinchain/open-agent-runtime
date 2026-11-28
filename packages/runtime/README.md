@@ -1,7 +1,7 @@
 # @cintelisai/agent-runtime
 
 An open-source runtime for AI agents written in the
-[Open Agent format](https://github.com/cintelis/open-agent-runtime/tree/main/packages/spec).
+[Open Agent format](https://github.com/steinchain/open-agent-runtime/tree/main/packages/spec).
 It loads an agent package and runs it, under the MIT licence.
 
 ```bash
@@ -76,7 +76,7 @@ const runtime = new Runtime({ packages: [sketchAgent], providers: { anthropic: m
 ```
 
 What the format holds, and how the runtime behaves where a choice had to be
-made, are in the [repository](https://github.com/cintelis/open-agent-runtime).
+made, are in the [repository](https://github.com/steinchain/open-agent-runtime).
 
 ## Licence
 

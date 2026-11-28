@@ -33,7 +33,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/cintelis/open-agent-runtime.git",
+    "url": "git+https://github.com/steinchain/open-agent-runtime.git",
     "directory": "packages/runtime"
   },
   "scripts": {

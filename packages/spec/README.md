@@ -2,7 +2,7 @@
 
 The Open Agent format: the types of an agent package, and the functions that
 define its parts. It is what an agent package depends on, and all it depends
-on. [Open Agent Runtime](https://github.com/cintelis/open-agent-runtime) runs
+on. [Open Agent Runtime](https://github.com/steinchain/open-agent-runtime) runs
 the packages.
 
 ```bash

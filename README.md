@@ -135,7 +135,7 @@ that names the part. Nothing is skipped quietly.
 
 It has **not** yet been run against the live Anthropic API by this project's
 tests, because they use no API key. Try it, and
-[open an issue](https://github.com/cintelis/open-agent-runtime/issues) with
+[open an issue](https://github.com/steinchain/open-agent-runtime/issues) with
 what you find.
 
 How the runtime behaves where a choice had to be made is in

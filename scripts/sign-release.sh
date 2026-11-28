@@ -13,7 +13,7 @@
 # Needs: gh (logged in), ssh-keygen (OpenSSH 8.1+), sha256sum or shasum.
 set -eu
 
-REPO="cintelis/open-agent-runtime"
+REPO="steinchain/open-agent-runtime"
 NS="open-agent-runtime-release"
 tag="${1:?usage: scripts/sign-release.sh <package>-vX.Y.Z [private key]}"
 key="${2:-$HOME/.ssh/cintelis-release}"
