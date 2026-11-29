@@ -8,12 +8,19 @@ Both are MIT licensed and owned by Cintelis. An agent package depends on the
 format and on nothing else: it carries no model provider's code, and the
 runtime that hosts it supplies the provider and its API key.
 
+The packages are not on npm yet. Until they are, run them from a clone:
+
 ```bash
-npm install -g @cintelisai/agent-cli
+git clone https://github.com/steinchain/open-agent-runtime.git
+cd open-agent-runtime
+pnpm install && pnpm test        # builds every package
 
 export ANTHROPIC_API_KEY=...
-agent chat ./examples/sketch-agent
+node packages/cli/bin/agent.mjs chat ./examples/sketch-agent
 ```
+
+Once they are published, `npm install -g @cintelisai/agent-cli` gives the
+same `agent` command.
 
 ```text
 Sketcher - Draws simple pictures as SVG files, and fixes the problems it...
@@ -140,6 +147,13 @@ what you find.
 
 How the runtime behaves where a choice had to be made is in
 [docs/behaviour.md](docs/behaviour.md).
+
+## Built on it
+
+| Agent | What it does |
+|---|---|
+| [stein-agent](https://github.com/steinchain/stein-agent) | An agent with a wallet of its own on [Stein Chain](https://steinchain.com), a post-quantum blockchain: it reads the chain and sends transfers it signs itself, within limits checked in code. Its [builder guide](https://github.com/steinchain/stein-agent/blob/main/docs/BUILDING.md) takes you from nothing to an agent running as a service, and moves it between networks with one setting |
+| [Teller and Scholar](https://github.com/steinchain/stein-chain/blob/main/docs/DEMO-AGENTS.md) | Two agents in Stein Chain's Telegram bot that hire each other and pay for the work on chain |
 
 ## Develop
 
