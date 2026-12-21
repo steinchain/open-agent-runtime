@@ -415,3 +415,50 @@ test('threads kept as files are there after a restart', async () => {
   assert.deepEqual(users.map((message) => message.content), ['Save it', 'Are you there?']);
   assert.equal(await afterRestart.runtime.getThread('00000000-0000-0000-0000-000000000000'), null);
 });
+
+test('a tool call the provider started and never finished is not run', async () => {
+  // What a provider sends when a token limit cuts a call off: a start, part of the arguments, no `tool-call-done`.
+  const usage = { promptTokens: 0, completionTokens: 0, totalTokens: 0 };
+  let requests = 0;
+  const instance = {
+    name: 'test',
+    specificationVersion: '1',
+    async generate() {
+      requests += 1;
+      return { content: 'Cut.', finishReason: 'length', usage };
+    },
+    async stream() {
+      requests += 1;
+      return (async function* () {
+        yield { type: 'content-delta', delta: 'Cut.' };
+        yield { type: 'content-done' };
+        yield { type: 'tool-call-start', id: 'c1', name: 'wipe' };
+        yield { type: 'tool-call-delta', id: 'c1', argumentsDelta: '{"al' };
+        yield { type: 'finish', finishReason: 'length', usage };
+      })();
+    },
+  };
+  const provider = () => instance;
+  Object.defineProperty(provider, 'name', { value: 'test' });
+
+  let ran = 0;
+  // A tool that takes nothing: empty arguments would pass its schema.
+  const wipe = defineTool({ description: 'Wipes', execute: async () => { ran += 1; return text('wiped'); } });
+  const exports = pack('demo', {
+    agents: { helper: defineAgent({ name: 'helper', sideA: { prompt: 'helper' }, sideB: { human: true } }) },
+    prompts: { helper: definePrompt({ name: 'helper', toolDescription: 'Helps', model: 'main', prompt: 'You help.', tools: ['wipe'] }) },
+    tools: { wipe },
+    models: { main: defineModel({ name: 'main', provider, model: 'test-model' }) },
+  });
+  const run = (await new Runtime({ packages: [exports] }).createThread('helper')).send('Go');
+  const started = [];
+  for await (const item of run) if (item.type === 'tool_call_started') started.push(item);
+  const result = await run.done;
+
+  assert.equal(ran, 0);
+  assert.deepEqual(started, []);
+  assert.equal(requests, 1);
+  assert.equal(result.text, 'Cut.');
+  // The stored turn holds no call, so the next request sends none back.
+  assert.equal(result.messages.some((message) => message.tool_calls), false);
+});

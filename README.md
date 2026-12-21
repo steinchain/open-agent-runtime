@@ -40,6 +40,7 @@ Here is a ball beside a box...
 | [`@cintelisai/agent-spec`](packages/spec) | The Open Agent format: the types of an agent package, and the functions that define its parts |
 | [`@cintelisai/agent-runtime`](packages/runtime) | The runtime: loads packages, keeps threads, runs the loop of model requests and tool calls |
 | [`@cintelisai/agent-anthropic`](packages/anthropic) | A provider for Claude, on the official Anthropic SDK |
+| [`@cintelisai/agent-bedrock`](packages/bedrock) | A provider for models on Amazon Bedrock, on the official AWS SDK. Written first for GLM 5.3 |
 | [`@cintelisai/agent-cli`](packages/cli) | The `agent` command: chat with an agent in a terminal |
 
 Two example agents are in [`examples/`](examples): one that draws pictures and

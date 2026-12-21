@@ -1,0 +1,47 @@
+{
+  "name": "@cintelisai/agent-bedrock",
+  "version": "0.1.0",
+  "description": "An open Amazon Bedrock provider for Open Agent Runtime: runs an agent's models on Bedrock's Converse API, through the official AWS SDK. Written first for Z.AI's GLM 5.3.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "agent",
+    "provider",
+    "bedrock",
+    "aws",
+    "glm"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/steinchain/open-agent-runtime.git",
+    "directory": "packages/bedrock"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "pnpm run build && node --test \"test/*.test.mjs\""
+  },
+  "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.1194.0",
+    "@cintelisai/agent-spec": "workspace:^",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@cintelisai/agent-runtime": "workspace:*",
+    "@cintelisai/sketch-agent": "workspace:*",
+    "@types/node": "^24.0.0",
+    "typescript": "^7.0.2"
+  }
+}
