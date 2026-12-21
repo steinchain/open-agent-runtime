@@ -46,6 +46,11 @@ A Bedrock API key in `AWS_BEARER_TOKEN_BEDROCK` also works, and is sent as a
 bearer token. Prefer credentials tied to a person or a role: a long-lived key
 is shared by everyone who holds it.
 
+When more than one is set, the first of these is used: an access key and
+secret, then a Bedrock API key (`AWS_BEARER_TOKEN_BEDROCK`, or
+`BEDROCK_API_KEY`), then `AWS_PROFILE`, then whatever the AWS SDK finds. So a
+Bedrock API key left in the environment is used in place of a profile.
+
 ## GLM 5.3
 
 - **Model ids:** `global.zai.glm-5.3` and `us.zai.glm-5.3`. Bedrock offers the
@@ -90,8 +95,9 @@ profile.
 - **Sends earlier turns back as the model wrote them**, reasoning included.
   A turn that something changed since, such as a hook, is built again from its
   text and tool calls.
-- **Runs no tool call it cannot trust**: one cut off by the token limit or a
-  content filter, or one whose arguments are not JSON.
+- **Finishes no tool call it cannot trust**: one cut off by the token limit or
+  a content filter, or one whose arguments are not JSON, gets no
+  `tool-call-done`, and the runtime does not run a call without one.
 - **Asks for structured output** when a request gives a JSON schema.
 - **Reports what each request cost**, for models whose price it knows.
 - **Sends every request through the `fetch` a runtime gives it**.

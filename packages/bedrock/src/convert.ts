@@ -194,9 +194,17 @@ export function buildRequest(request: ProviderRequest): Record<string, unknown> 
       },
     }));
   const choice = request.toolChoice ?? 'auto';
+  // The API refuses a conversation with tool calls in it and no tools listed. When this request
+  // offers none, the ones the conversation used are listed by name, and the model is told to call none.
+  const offered = tools.length > 0;
+  if (!offered && usedTools) {
+    const names = new Set<string>();
+    for (const message of messages) for (const block of message.content) if (block.toolUse) names.add((block.toolUse as { name: string }).name);
+    for (const name of names) tools.push({ toolSpec: { name, inputSchema: { json: { type: 'object', properties: {} } } } });
+  }
   if (tools.length > 0 && (choice !== 'none' || usedTools)) {
     const toolConfig: Record<string, unknown> = { tools };
-    if (choice === 'none') {
+    if (choice === 'none' || !offered) {
       // The API has no way to forbid tools, and a conversation that used them must still list them.
       system.push('Do not call any tool in this turn. Answer in text.');
     } else if (choice !== 'auto' && options.forceToolChoice !== false) {

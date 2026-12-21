@@ -416,3 +416,87 @@ test('a published agent runs on this provider, in this runtime', async () => {
   assert.deepEqual(assistant.content, [{ reasoningContent: { reasoningText: { text: 'A simple move.' } } }, { toolUse: { toolUseId: 't1', name: 'draw_sketch', input: ball } }]);
   assert.equal(results.content[0].toolResult.toolUseId, 't1');
 });
+
+test('failures that another try cannot fix are not tried again', async () => {
+  const request = { model: GLM, messages: [{ role: 'user', content: 'Go' }] };
+
+  // A failure Bedrock names part of the way through an answer.
+  const failed = Buffer.concat([
+    event('messageStart', { role: 'assistant' }),
+    frame({ ':message-type': 'exception', ':exception-type': 'validationException', ':content-type': 'application/json' }, JSON.stringify({ message: 'The input is not valid.' })),
+  ]);
+  await assert.rejects(chunksOf(provider(fakeApi([failed])), request), (error) => {
+    assert.ok(error instanceof ProviderError);
+    assert.equal(error.code, 'invalid_request');
+    assert.equal(error.isRetryable, false);
+    return true;
+  });
+
+  // A request that cannot be built is never sent.
+  const api = fakeApi([]);
+  const picture = { model: 'us.example.vision-1', messages: [{ role: 'user', content: [{ type: 'image', data: '!!notbase64', mediaType: 'image/png' }] }] };
+  await assert.rejects(chunksOf(provider(api), picture), (error) => error instanceof ProviderError && error.code === 'invalid_request' && !error.isRetryable);
+  assert.equal(api.calls.length, 0);
+
+  // A request the caller stopped comes back as the caller's own reason, whatever it is.
+  const stopper = new AbortController();
+  stopper.abort(new Error('user cancelled'));
+  const stopped = (_input, init) => (init.signal?.aborted ? Promise.reject(init.signal.reason) : Promise.reject(new Error('The request was not stopped.')));
+  await assert.rejects(chunksOf(bedrock({ apiKey: '', ...keys, fetch: stopped }), { ...request, signal: stopper.signal }), (error) => {
+    assert.equal(error instanceof ProviderError, false);
+    assert.equal(error.message, 'user cancelled');
+    return true;
+  });
+});
+
+test('prices, listed tools, the timeout and default headers', async () => {
+  const cost = async (model) => {
+    const answer = stream([{ text: 'Hi.' }], { usage: { inputTokens: 1000, outputTokens: 500 } });
+    return (await chunksOf(provider(fakeApi([answer])), { model, messages: [{ role: 'user', content: 'Hi' }] })).at(-1).usage.cost;
+  };
+  // The same model is priced wherever its id sits in an ARN. A model that only starts like it is not.
+  assert.equal(await cost('arn:aws:bedrock:us-west-2:111122223333:inference-profile/global.zai.glm-5.3'), (1000 * 1.68 + 500 * 5.28) / 1e6);
+  assert.equal(await cost('global.zai.glm-5.35-mini'), undefined);
+
+  // A conversation that used a tool lists it, even when this request offers none, and the model is told to call none.
+  const history = {
+    model: GLM,
+    messages: [
+      { role: 'user', content: 'Weather?' },
+      { role: 'assistant', content: null, toolCalls: [{ id: 't1', name: 'weather', arguments: { city: 'Sydney' } }] },
+      { role: 'tool', toolCallId: 't1', content: 'Sunny' },
+      { role: 'user', content: 'Thanks. Sum it up.' },
+    ],
+  };
+  const listed = fakeApi([stream([{ text: 'Sunny.' }])]);
+  await chunksOf(provider(listed), history);
+  assert.deepEqual(listed.calls[0].body.toolConfig, { tools: [{ toolSpec: { name: 'weather', inputSchema: { json: { type: 'object', properties: {} } } } }] });
+  assert.deepEqual(listed.calls[0].body.system, [{ text: 'Do not call any tool in this turn. Answer in text.' }]);
+
+  // The timeout is on the wait for an answer to start: an answer that arrives slowly is not cut off.
+  const bytes = stream([{ text: 'Slowly.' }]);
+  const slow = async () =>
+    new Response(
+      new ReadableStream({
+        async start(controller) {
+          for (const part of [bytes.subarray(0, 60), bytes.subarray(60)]) {
+            await new Promise((resolve) => setTimeout(resolve, 120));
+            controller.enqueue(part);
+          }
+          controller.close();
+        },
+      }),
+      { headers: { 'content-type': 'application/vnd.amazon.eventstream' } },
+    );
+  const late = await chunksOf(bedrock({ apiKey: '', ...keys, fetch: slow, timeout: 60 }), { model: GLM, messages: [{ role: 'user', content: 'Hi' }] });
+  assert.equal(late.at(-1).finishReason, 'stop');
+  // One that never starts is a timeout.
+  const never = (_input, init) => new Promise((_resolve, reject) => init.signal.addEventListener('abort', () => reject(init.signal.reason)));
+  await assert.rejects(chunksOf(bedrock({ apiKey: '', ...keys, fetch: never, timeout: 30 }), { model: GLM, messages: [{ role: 'user', content: 'Hi' }] }), (error) => error instanceof ProviderError && error.code === 'timeout');
+
+  // A default header is added, and cannot replace the signature.
+  const signed = fakeApi([stream([{ text: 'Hi.' }])]);
+  await chunksOf(provider(signed, { defaultHeaders: { authorization: 'Bearer other', 'x-extra': '1' } }), { model: GLM, messages: [{ role: 'user', content: 'Hi' }] });
+  assert.match(signed.calls[0].headers.authorization, /^AWS4-HMAC-SHA256 /);
+  assert.equal(signed.calls[0].headers['x-extra'], '1');
+});

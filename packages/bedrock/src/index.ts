@@ -98,12 +98,12 @@ const AUTH = new Set(['AccessDeniedException', 'UnrecognizedClientException', 'E
 const SERVER = new Set(['InternalServerException', 'ServiceUnavailableException', 'ModelStreamErrorException', 'ModelErrorException', 'ModelNotReadyException']);
 
 /** Turns an SDK error into the format's provider error. */
-function toProviderError(error: unknown): unknown {
+function toProviderError(error: unknown, stopped = false): unknown {
   if (error instanceof ProviderError) return error;
   const info = (error ?? {}) as SdkError;
   const name = info.name ?? '';
   // A request the caller stopped is passed on as it is.
-  if (name === 'AbortError') return error;
+  if (name === 'AbortError' || stopped) return error;
   const message = info.message || name || 'The request to Bedrock failed.';
   const status = info.$metadata?.httpStatusCode;
   const options = { cause: error, origin: ORIGIN };
@@ -115,6 +115,9 @@ function toProviderError(error: unknown): unknown {
   if (name === 'ModelTimeoutException' || name === 'TimeoutError' || status === 408) return new ProviderError(message, 'timeout', status, undefined, options);
   if (SERVER.has(name) || (status !== undefined && status >= 500)) return new ProviderError(message, 'server_error', status, undefined, options);
   if (status !== undefined) return new ProviderError(message, 'invalid_request', status, undefined, options);
+  // A failure Bedrock names, with no status: one that arrived part of the way through an answer.
+  // The ones another try may pass are caught above. The rest are the request's own fault.
+  if (name.endsWith('Exception')) return new ProviderError(message, 'invalid_request', undefined, undefined, options);
   // No answer at all: the network, or the transport.
   if (error instanceof Error) return new ProviderError(message, 'server_error', undefined, undefined, options);
   return error;
@@ -146,13 +149,22 @@ function fetchHandler(config: ProviderFactoryConfig) {
       const url = `${request.protocol}//${request.hostname}${request.port ? `:${request.port}` : ''}${request.path}${search ? `?${search}` : ''}`;
       // `fetch` works these two out for itself.
       const { host: _host, 'content-length': _length, ...headers } = request.headers;
-      const signals = [abortSignal, config.timeout ? AbortSignal.timeout(config.timeout) : undefined].filter((signal) => signal instanceof AbortSignal);
-      const response = await send(url, {
-        method: request.method,
-        headers: { ...headers, ...config.defaultHeaders },
-        ...(request.body === undefined ? {} : { body: request.body as BodyInit }),
-        ...(signals.length > 0 ? { signal: AbortSignal.any(signals) } : {}),
-      });
+      // The timeout is on the wait for the answer to start. A long answer that is arriving is not cut off.
+      const waiting = config.timeout ? new AbortController() : null;
+      const timer = waiting ? setTimeout(() => waiting.abort(new DOMException('Bedrock did not answer in time.', 'TimeoutError')), config.timeout) : null;
+      const signals = [abortSignal, waiting?.signal].filter((signal) => signal instanceof AbortSignal);
+      let response: Response;
+      try {
+        response = await send(url, {
+          method: request.method,
+          // The signed headers win: a default header cannot replace the signature.
+          headers: { ...config.defaultHeaders, ...headers },
+          ...(request.body === undefined ? {} : { body: request.body as BodyInit }),
+          ...(signals.length > 0 ? { signal: AbortSignal.any(signals) } : {}),
+        });
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
       return {
         response: {
           statusCode: response.status,
@@ -217,7 +229,13 @@ function createProvider(config: ProviderFactoryConfig): ProviderInstance {
 
   /** Sends one request, and gives the answer as chunks. The last chunk is the `finish`. */
   const run = async function* (request: ProviderRequest): AsyncGenerator<ProviderStreamChunk> {
-    const input = buildRequest(request);
+    let input: Record<string, unknown>;
+    try {
+      input = buildRequest(request);
+    } catch (error) {
+      // Nothing was sent. The request cannot be built, so another try would fail the same way.
+      throw new ProviderError(error instanceof Error ? error.message : 'The request could not be built.', 'invalid_request', undefined, undefined, { cause: error, origin: ORIGIN });
+    }
     const output = await sdk().send(new ConverseStreamCommand(input as never), request.signal ? { abortSignal: request.signal } : {});
 
     const blocks = new Map<number, Building>();
@@ -339,7 +357,7 @@ function createProvider(config: ProviderFactoryConfig): ProviderInstance {
     const chunks = run(request);
     return {
       [Symbol.asyncIterator]: () => ({
-        next: () => chunks.next().catch((error) => Promise.reject(toProviderError(error))),
+        next: () => chunks.next().catch((error) => Promise.reject(toProviderError(error, request.signal?.aborted === true))),
         return: (value?: unknown) => chunks.return(value as never),
       }),
     } as AsyncIterable<ProviderStreamChunk>;

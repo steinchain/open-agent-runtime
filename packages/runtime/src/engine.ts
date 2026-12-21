@@ -70,6 +70,8 @@ interface StepCall {
   id: string;
   name: string;
   argumentsText: string;
+  /** The provider finished the call. One that was only started is not run. */
+  done?: boolean;
   arguments?: Record<string, unknown>;
   extraContent?: Record<string, unknown>;
 }
@@ -393,7 +395,7 @@ export class Execution {
             content = response.content ?? '';
             reasoning = response.reasoning ?? '';
             for (const call of response.toolCalls ?? []) {
-              calls.set(call.id, { id: call.id, name: call.name, argumentsText: '', arguments: call.arguments, ...(call.extraContent ? { extraContent: call.extraContent } : {}) });
+              calls.set(call.id, { id: call.id, name: call.name, argumentsText: '', arguments: call.arguments, done: true, ...(call.extraContent ? { extraContent: call.extraContent } : {}) });
             }
             finish = { finishReason: response.finishReason, usage: response.usage, reasoningDetails: response.reasoningDetails };
             if (content) this.emit({ type: 'message_chunk', message_id: id, depth: scope.depth, chunk: content });
@@ -415,6 +417,7 @@ export class Execution {
                 const call = calls.get(chunk.id);
                 if (call) {
                   call.arguments = chunk.arguments;
+                  call.done = true;
                   if (chunk.extraContent) call.extraContent = chunk.extraContent;
                 }
               } else if (chunk.type === 'finish') {
@@ -433,7 +436,9 @@ export class Execution {
           if (typeof finish.usage.cost === 'number') this.usage.cost = (this.usage.cost ?? 0) + finish.usage.cost;
           this.emit({ type: 'usage', model: model.model, provider: provider.name, usage: finish.usage });
 
-          const toolCalls: HookToolCall[] = [...calls.values()].map((call) => ({
+          // A provider ends each call it trusts with `tool-call-done`. One it only started was cut
+          // off, by a token limit or a filter, or had arguments that are not JSON: it is not run.
+          const toolCalls: HookToolCall[] = [...calls.values()].filter((call) => call.done).map((call) => ({
             id: call.id,
             type: 'function',
             function: { name: call.name, arguments: JSON.stringify(call.arguments ?? parseJson(call.argumentsText, {})) },

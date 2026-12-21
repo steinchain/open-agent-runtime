@@ -39,8 +39,8 @@ interface Price {
  * reports no cost.
  */
 const PRICES: Array<[RegExp, Price]> = [
-  [/^global\.zai\.glm-5\.3/, { input: 1.68, output: 5.28, cacheRead: 0.312, cacheWrite: 2.1 }],
-  [/^us\.zai\.glm-5\.3/, { input: 1.848, output: 5.808, cacheRead: 0.3432, cacheWrite: 2.31 }],
+  [/(^|\/)global\.zai\.glm-5\.3($|:)/, { input: 1.68, output: 5.28, cacheRead: 0.312, cacheWrite: 2.1 }],
+  [/(^|\/)us\.zai\.glm-5\.3($|:)/, { input: 1.848, output: 5.808, cacheRead: 0.3432, cacheWrite: 2.31 }],
 ];
 
 export interface TokenCounts {
