@@ -63,6 +63,27 @@ is shared by everyone who holds it.
 Other models on Bedrock work through the same API. They get pictures, and none
 of GLM's own settings: pass theirs under `additionalModelRequestFields`.
 
+## Application inference profiles
+
+An application inference profile is a profile of your own over a model. Calls
+through it carry its tags, so their cost is billed to one team or project. Give
+its ARN as the model. The ARN does not name the model behind it, so say which
+that is: the provider then applies that model's settings and prices.
+
+```ts
+export default defineModel({
+  name: 'main',
+  provider: bedrock,
+  model: 'arn:aws:bedrock:ap-southeast-2:111122223333:application-inference-profile/abc123def456',
+  providerOptions: { baseModel: 'global.zai.glm-5.3' },
+});
+```
+
+Without `baseModel` the profile still works, as a model the provider knows
+nothing about: no reasoning effort is sent, pictures are not replaced, and no
+cost is reported. The role needs `bedrock:InvokeModelWithResponseStream` on the
+profile.
+
 ## What it does
 
 - **Streams** text, reasoning and tool calls.
@@ -88,6 +109,7 @@ Set these under `providerOptions`, on a model or on a prompt.
 
 | Option | Default | What it does |
 |---|---|---|
+| `baseModel` | none | The model behind an application inference profile, such as `global.zai.glm-5.3`. See below |
 | `cache` | `false` | Marks the system prompt as a cache point. Off by default: not every model caches on this API |
 | `forceToolChoice` | `true` | Sends a forced tool choice as asked. Set `false` for a model that refuses one: it is then sent as `auto` |
 | `additionalModelRequestFields` | none | Fields for the model itself |

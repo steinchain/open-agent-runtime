@@ -17,6 +17,11 @@ export const RAW_FORMAT = 'bedrock-converse-v1';
 
 /** Options for this provider, from a model's or a prompt's `providerOptions`. */
 export interface BedrockOptions {
+  /**
+   * The model behind an application inference profile, such as `global.zai.glm-5.3`. A profile's ARN does
+   * not name its model, so this says which model's settings and prices apply to it.
+   */
+  baseModel?: string;
   /** Mark the system prompt as a cache point. Off by default: not every model caches on this API. */
   cache?: boolean;
   /** Send a forced tool choice as it is asked for. On by default. Turn off for a model that refuses one: it is then sent as `auto`. */
@@ -115,10 +120,19 @@ function effortFor(level: number, levels: Record<number, string | null> | undefi
   return 'max';
 }
 
+/**
+ * The model whose rules and prices a request goes by: the one it names, or
+ * for an application inference profile, the one its options say is behind it.
+ */
+export function modelBehind(request: ProviderRequest): string {
+  return ((request.providerOptions ?? {}) as BedrockOptions).baseModel || request.model;
+}
+
 /** The input of a ConverseStream call. */
 export function buildRequest(request: ProviderRequest): Record<string, unknown> {
   const options = (request.providerOptions ?? {}) as BedrockOptions;
-  const model = request.model;
+  // The request is sent to the id it names. The rules come from the model behind it.
+  const model = modelBehind(request);
   const noImages = textOnly(model);
 
   // The system prompt is the system messages at the start. One that comes
@@ -167,7 +181,7 @@ export function buildRequest(request: ProviderRequest): Record<string, unknown> 
   if (messages[0]?.role !== 'user') messages.unshift({ role: 'user', content: [{ text: 'Begin.' }] });
   if (messages.at(-1)?.role !== 'user') messages.push({ role: 'user', content: [{ text: 'Continue.' }] });
 
-  const input: Record<string, unknown> = { modelId: model, messages };
+  const input: Record<string, unknown> = { modelId: request.model, messages };
 
   // Tools. Bedrock runs none of its own for these models, so only the agent's tools go.
   const tools = (request.tools ?? [])

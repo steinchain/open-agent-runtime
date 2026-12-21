@@ -29,7 +29,7 @@ import type {
 } from '@cintelisai/agent-spec';
 import { z } from 'zod';
 
-import { buildRequest, RAW_FORMAT, type Block } from './convert.js';
+import { buildRequest, modelBehind, RAW_FORMAT, type Block } from './convert.js';
 import { costOf } from './models.js';
 
 export type { BedrockOptions } from './convert.js';
@@ -38,6 +38,7 @@ const ORIGIN = 'provider:bedrock' as const;
 
 /** The options a model or a prompt can set for this provider under `providerOptions`. */
 export const bedrockProviderOptions = z.looseObject({
+  baseModel: z.string().optional(),
   cache: z.boolean().optional(),
   forceToolChoice: z.boolean().optional(),
   additionalModelRequestFields: z.record(z.string(), z.unknown()).optional(),
@@ -330,7 +331,7 @@ function createProvider(config: ProviderFactoryConfig): ProviderInstance {
     const reasoningDetails: ProviderReasoningDetail[] = [{ type: 'encrypted', format: RAW_FORMAT, data: JSON.stringify(raw) }];
 
     for (const call of calls) yield { type: 'tool-call-done', id: call.id, arguments: call.arguments };
-    yield { type: 'finish', finishReason: finishReason(stop, calls.length > 0, malformed), usage: toUsage(request.model, usage), reasoningDetails };
+    yield { type: 'finish', finishReason: finishReason(stop, calls.length > 0, malformed), usage: toUsage(modelBehind(request), usage), reasoningDetails };
   };
 
   /** Errors come out in the format's form, wherever in the stream they happen. */
@@ -348,7 +349,7 @@ function createProvider(config: ProviderFactoryConfig): ProviderInstance {
     name: 'bedrock',
     specificationVersion: '1',
 
-    // A Bedrock model id names its maker, such as `global.zai.glm-5.3`, or is an ARN.
+    // A Bedrock model id names its maker, such as `global.zai.glm-5.3`, or is the ARN of a model or an inference profile.
     supportsModel: (model) => model.startsWith('arn:aws') || /^[a-z0-9-]+\.[a-z0-9]/.test(model),
 
     async generate(request): Promise<ProviderResponse> {

@@ -187,6 +187,20 @@ test('options, tool choices and other models change the request', async () => {
   assert.equal(other.body.additionalModelRequestFields, undefined);
   assert.equal(other.body.inferenceConfig, undefined);
 
+  // An application inference profile's ARN does not name its model. With the model
+  // behind it given, the request goes to the profile under that model's rules.
+  const profile = 'arn:aws:bedrock:ap-southeast-2:111122223333:application-inference-profile/abc123def456';
+  const pictured = { model: profile, reasoning: { level: 66 }, messages: [{ role: 'user', content: [{ type: 'text', text: 'Hi' }, { type: 'image', data: 'AAAA', mediaType: 'image/png' }] }] };
+  const tagged = await sent({ ...pictured, providerOptions: { baseModel: GLM } });
+  assert.equal(decodeURIComponent(new URL(tagged.url).pathname), `/model/${profile}/converse-stream`);
+  assert.deepEqual(tagged.body.additionalModelRequestFields, { reasoning_effort: 'high' });
+  assert.deepEqual(tagged.body.inferenceConfig, { maxTokens: 32000 });
+  assert.deepEqual(tagged.body.messages[0].content, [{ text: 'Hi' }, { text: '[An image the model cannot read: image/png]' }]);
+  // Without it, the profile is called as a model this provider knows nothing about.
+  const untold = await sent(pictured);
+  assert.equal(untold.body.additionalModelRequestFields, undefined);
+  assert.equal(untold.body.messages[0].content[1].image.format, 'png');
+
   // A Bedrock API key goes as a bearer token, and another address is used when given.
   const keyed = fakeApi([stream([{ text: 'Hi.' }])]);
   await chunksOf(bedrock({ apiKey: 'bedrock-key', region: 'us-west-2', baseUrl: 'https://vpce.example.com', fetch: keyed.fetch }), { model: GLM, messages: [{ role: 'user', content: 'Hi' }] });
@@ -241,6 +255,15 @@ test('a streamed answer comes out as chunks, with what it cost', async () => {
   assert.equal(response.reasoning, 'They want the weather.');
   assert.deepEqual(response.toolCalls, [{ id: 't1', name: 'weather', arguments: { city: 'Sydney' } }]);
   assert.equal(response.finishReason, 'tool_calls');
+
+  // A call through an application inference profile is priced as the model behind it.
+  const profiled = fakeApi([stream([{ text: 'Hi.' }], { usage: { inputTokens: 1000, outputTokens: 500 } })]);
+  const viaProfile = (await chunksOf(provider(profiled), {
+    model: 'arn:aws:bedrock:ap-southeast-2:111122223333:application-inference-profile/abc123def456',
+    messages: [{ role: 'user', content: 'Hi' }],
+    providerOptions: { baseModel: GLM },
+  })).at(-1);
+  assert.equal(viaProfile.usage.cost, (1000 * 1.68 + 500 * 5.28) / 1e6);
 
   // A model with no known price reports no cost.
   const unpriced = fakeApi([stream([{ text: 'Hi.' }])]);
