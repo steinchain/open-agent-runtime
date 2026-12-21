@@ -264,8 +264,9 @@ function createProvider(config: ProviderFactoryConfig): ProviderInstance {
         }
       } else if (item.contentBlockStop) {
         const block = blocks.get(item.contentBlockStop.contentBlockIndex as number);
-        if (block?.kind === 'text') yield { type: 'content-done' };
-        else if (block?.kind === 'reasoning') yield { type: 'reasoning-done' };
+        // GLM sends a text block with nothing in it beside a tool call. It is not reported.
+        if (block?.kind === 'text' && block.text) yield { type: 'content-done' };
+        else if (block?.kind === 'reasoning' && block.text) yield { type: 'reasoning-done' };
       } else if (item.messageStop) {
         stop = (item.messageStop.stopReason as string | undefined) ?? 'end_turn';
       } else if (item.metadata) {

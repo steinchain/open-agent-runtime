@@ -306,6 +306,16 @@ test('a blocked answer, a cut-off tool call, and a broken one are each handled',
   const empty = await chunksOf(provider(fakeApi([stream([{ id: 't1', name: 'weather', partial: '' }], { stop: 'tool_use' })])), request);
   assert.deepEqual(empty.at(-2), { type: 'tool-call-done', id: 't1', arguments: {} });
 
+  // An empty text block, which GLM sends beside a tool call, is not reported as text.
+  const hollow = Buffer.concat([
+    event('messageStart', { role: 'assistant' }),
+    event('contentBlockDelta', { contentBlockIndex: 0, delta: { text: '' } }),
+    event('contentBlockStop', { contentBlockIndex: 0 }),
+    event('messageStop', { stopReason: 'end_turn' }),
+    event('metadata', { usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 } }),
+  ]);
+  assert.deepEqual((await chunksOf(provider(fakeApi([hollow])), request)).map((chunk) => chunk.type), ['finish']);
+
   // A stream that ends with no stop reason is a failure that may pass on another try.
   const short = Buffer.concat([event('messageStart', { role: 'assistant' }), event('contentBlockDelta', { contentBlockIndex: 0, delta: { text: 'Hi' } })]);
   await assert.rejects(chunksOf(provider(fakeApi([short])), request), (error) => error instanceof ProviderError && error.code === 'server_error' && error.isRetryable);
